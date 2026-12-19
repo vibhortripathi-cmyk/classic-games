@@ -6,7 +6,9 @@
   <meta name="theme-color" content="#0f1226" />
   <meta name="description" content="Play Classic Board & Parlor Games: Ludo Royal, Dynamic Snake & Ladder, and Raja, Rani, Chor, Sipahi." />
   <title>Classic Games Hub</title>
-  <style>
+<link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+    <style>
     :root {
       --bg-deep: #0b0e20;
       --bg-mid: #141936;
@@ -396,6 +398,13 @@
       card.addEventListener("click", () => playClick());
       grid.appendChild(card);
     });
+  </script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>
