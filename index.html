@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f1226" />
+  <meta name="description" content="Play Classic Board & Parlor Games: Ludo Royal, Dynamic Snake & Ladder, and Raja, Rani, Chor, Sipahi." />
+  <title>Classic Games Hub</title>
+  <style>
+    :root {
+      --bg-deep: #0b0e20;
+      --bg-mid: #141936;
+      --card-bg: rgba(255, 255, 255, 0.06);
+      --card-border: rgba(245, 200, 92, 0.28);
+      --gold: #f5c85c;
+      --gold-bright: #ffe08a;
+      --text-main: #f6f7fb;
+      --text-muted: #b5bdd6;
+      --shadow-glow: 0 12px 35px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-deep);
+      background-image:
+        radial-gradient(circle at 20% 15%, rgba(245, 200, 92, 0.12), transparent 40%),
+        radial-gradient(circle at 80% 85%, rgba(92, 130, 245, 0.14), transparent 45%),
+        repeating-linear-gradient(
+          45deg,
+          rgba(255, 255, 255, 0.015) 0px,
+          rgba(255, 255, 255, 0.015) 1px,
+          transparent 1px,
+          transparent 24px
+        );
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px 40px;
+    }
+
+    /* Top Bar */
+    .top-bar {
+      width: 100%;
+      max-width: 980px;
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 8px;
+    }
+
+    .sound-btn {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      color: var(--gold);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      backdrop-filter: blur(8px);
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    .sound-btn:hover {
+      background: rgba(245, 200, 92, 0.14);
+      transform: translateY(-1px);
+    }
+
+    /* Header */
+    header {
+      text-align: center;
+      max-width: 680px;
+      margin-bottom: 34px;
+    }
+
+    .crown-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(245, 200, 92, 0.12);
+      border: 1px solid rgba(245, 200, 92, 0.35);
+      color: var(--gold-bright);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 5vw, 2.9rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #fff5d1 0%, var(--gold) 55%, #d99b26 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 1rem;
+      line-height: 1.5;
+    }
+
+    /* Games Grid */
+    .games-grid {
+      width: 100%;
+      max-width: 980px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 22px;
+    }
+
+    .game-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 22px;
+      padding: 22px;
+      text-decoration: none;
+      color: inherit;
+      box-shadow: var(--shadow-glow);
+      backdrop-filter: blur(12px);
+      overflow: hidden;
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .game-card:hover {
+      transform: translateY(-6px);
+      border-color: var(--gold);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.6), 0 0 24px rgba(245, 200, 92, 0.16);
+    }
+
+    .game-card:active {
+      transform: translateY(-2px) scale(0.99);
+    }
+
+    .art-wrap {
+      width: 100%;
+      height: 150px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .art-wrap svg {
+      width: 112px;
+      height: 112px;
+      filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.35));
+      transition: transform 0.25s ease;
+    }
+
+    .game-card:hover .art-wrap svg {
+      transform: scale(1.07) rotate(-2deg);
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--gold-bright);
+      letter-spacing: 0.03em;
+    }
+
+    .game-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: #ffffff;
+    }
+
+    .game-desc {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-bottom: 20px;
+      flex-grow: 1;
+    }
+
+    .play-cta {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--gold) 0%, #d8961e 100%);
+      color: #171204;
+      font-weight: 800;
+      font-size: 0.95rem;
+      letter-spacing: 0.02em;
+      transition: filter 0.2s ease;
+    }
+
+    .game-card:hover .play-cta {
+      filter: brightness(1.08);
+    }
+
+    footer {
+      margin-top: auto;
+      padding-top: 38px;
+      text-align: center;
+      color: rgba(181, 189, 214, 0.65);
+      font-size: 0.82rem;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <button id="soundToggle" class="sound-btn" aria-label="Toggle sound">
+      <span id="soundIcon">🔊</span>
+      <span id="soundText">Sound On</span>
+    </button>
+  </div>
+
+  <header>
+    <div class="crown-badge">👑 Royal Parlor Collection</div>
+    <h1>Classic Games Hub</h1>
+    <p class="subtitle">Choose a classic board or parlor game below and play with family, friends, or AI bots.</p>
+  </header>
+
+  <main id="gamesGrid" class="games-grid"></main>
+
+  <footer>
+    Classic Games Hub • Ready for Mobile &amp; Desktop
+  </footer>
+
+  <script>
+    // ==========================================
+    // EASY CONFIGURATION: Edit links or add games here
+    // ==========================================
+    const GAMES = [
+      {
+        id: "ludo",
+        title: "Ludo Royal",
+        description: "Classic 15×15 board with 2-Player and 4-Player modes, smart AI bots, safe stars, and bonus rolls.",
+        url: "./ludo/",
+        tags: ["2–4 Players", "AI Bots"],
+        bgGradient: "linear-gradient(135deg, #2b1d4d 0%, #172754 100%)",
+        svg: `
+          <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+            <rect x="10" y="10" width="100" height="100" rx="16" fill="#fff8e7" stroke="#f5c85c" stroke-width="4"/>
+            <rect x="16" y="16" width="38" height="38" rx="8" fill="#e53935"/>
+            <rect x="66" y="16" width="38" height="38" rx="8" fill="#43a047"/>
+            <rect x="16" y="66" width="38" height="38" rx="8" fill="#1e88e5"/>
+            <rect x="66" y="66" width="38" height="38" rx="8" fill="#fdd835"/>
+            <polygon points="54,54 66,54 60,60" fill="#43a047"/>
+            <polygon points="66,54 66,66 60,60" fill="#fdd835"/>
+            <polygon points="66,66 54,66 60,60" fill="#1e88e5"/>
+            <polygon points="54,66 54,54 60,60" fill="#e53935"/>
+            <circle cx="35" cy="35" r="7" fill="#fff"/>
+            <circle cx="85" cy="35" r="7" fill="#fff"/>
+            <circle cx="35" cy="85" r="7" fill="#fff"/>
+            <circle cx="85" cy="85" r="7" fill="#fff"/>
+          </svg>
+        `
+      },
+      {
+        id: "snake-and-ladder",
+        title: "Dynamic Snake & Ladder",
+        description: "Climb tall ladders, dodge sneaky snakes, and race to tile 100 in this lively family favorite.",
+        url: "./snake-and-ladder/",
+        tags: ["Family Fun", "Board Game"],
+        bgGradient: "linear-gradient(135deg, #133c33 0%, #1c2d4a 100%)",
+        svg: `
+          <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+            <rect x="12" y="12" width="96" height="96" rx="16" fill="#1b4332" stroke="#f5c85c" stroke-width="4"/>
+            <!-- Ladder -->
+            <line x1="34" y1="96" x2="54" y2="24" stroke="#f4a261" stroke-width="5" stroke-linecap="round"/>
+            <line x1="50" y1="96" x2="70" y2="24" stroke="#f4a261" stroke-width="5" stroke-linecap="round"/>
+            <line x1="38" y1="82" x2="54" y2="82" stroke="#ffd166" stroke-width="4" stroke-linecap="round"/>
+            <line x1="42" y1="66" x2="58" y2="66" stroke="#ffd166" stroke-width="4" stroke-linecap="round"/>
+            <line x1="46" y1="50" x2="62" y2="50" stroke="#ffd166" stroke-width="4" stroke-linecap="round"/>
+            <line x1="50" y1="34" x2="66" y2="34" stroke="#ffd166" stroke-width="4" stroke-linecap="round"/>
+            <!-- Snake -->
+            <path d="M88 28 C100 42, 68 54, 84 72 C96 86, 76 96, 68 94" fill="none" stroke="#52b788" stroke-width="9" stroke-linecap="round"/>
+            <circle cx="88" cy="28" r="7" fill="#74c69d"/>
+            <circle cx="86" cy="26" r="1.8" fill="#0b0e20"/>
+            <circle cx="91" cy="26" r="1.8" fill="#0b0e20"/>
+          </svg>
+        `
+      },
+      {
+        id: "raja-rani-chor-sipahi",
+        title: "Raja, Rani, Chor, Sipahi",
+        description: "Pick your royal chit, uncover the thief as the Sipahi, and rack up points across exciting rounds.",
+        url: "./raja-rani-chor-sipahi/",
+        tags: ["4 Players", "Parlor Classic"],
+        bgGradient: "linear-gradient(135deg, #4a192c 0%, #241740 100%)",
+        svg: `
+          <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+            <!-- Folded Chits -->
+            <rect x="20" y="34" width="52" height="62" rx="10" transform="rotate(-12 46 65)" fill="#fff3d6" stroke="#d99b26" stroke-width="3"/>
+            <rect x="46" y="28" width="52" height="62" rx="10" transform="rotate(10 72 59)" fill="#fffaeb" stroke="#f5c85c" stroke-width="3"/>
+            <!-- Royal Crown -->
+            <path d="M44 64 L48 44 L60 54 L72 44 L76 64 Z" fill="#f5c85c" stroke="#b5760c" stroke-width="2.5" stroke-linejoin="round"/>
+            <rect x="44" y="64" width="32" height="7" rx="3" fill="#d99b26"/>
+            <circle cx="48" cy="42" r="3" fill="#ff595e"/>
+            <circle cx="60" cy="40" r="3.5" fill="#1982c4"/>
+            <circle cx="72" cy="42" r="3" fill="#8ac926"/>
+          </svg>
+        `
+      }
+    ];
+
+    // ==========================================
+    // Subtle Web Audio Click Sound
+    // ==========================================
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function playClick() {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(520, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(780, audioCtx.currentTime + 0.07);
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.08);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.08);
+      } catch (e) {}
+    }
+
+    const soundToggle = document.getElementById("soundToggle");
+    const soundIcon = document.getElementById("soundIcon");
+    const soundText = document.getElementById("soundText");
+
+    soundToggle.addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      soundIcon.textContent = soundEnabled ? "🔊" : "🔇";
+      soundText.textContent = soundEnabled ? "Sound On" : "Muted";
+      if (soundEnabled) playClick();
+    });
+
+    // ==========================================
+    // Render Game Cards
+    // ==========================================
+    const grid = document.getElementById("gamesGrid");
+
+    GAMES.forEach((game) => {
+      const card = document.createElement("a");
+      card.className = "game-card";
+      card.href = game.url;
+
+      const tagsHtml = game.tags.map(t => `<span class="tag">${t}</span>`).join("");
+
+      card.innerHTML = `
+        <div class="art-wrap" style="background: ${game.bgGradient};">
+          ${game.svg}
+        </div>
+        <div class="tags">${tagsHtml}</div>
+        <h2 class="game-title">${game.title}</h2>
+        <p class="game-desc">${game.description}</p>
+        <div class="play-cta">▶ Play Now</div>
+      `;
+
+      card.addEventListener("click", () => playClick());
+      grid.appendChild(card);
+    });
+  </script>
+</body>
+</html>
