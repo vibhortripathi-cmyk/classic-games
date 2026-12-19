@@ -1,0 +1,1535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Raja, Rani, Chor, Sipahi — Royal Chit Game</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cinzel for Royal Headings, Plus Jakarta Sans for clean UI -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-burgundy: #2b0812;
+      --bg-navy: #0e1324;
+      --gold: #d4af37;
+      --gold-light: #f6e08c;
+      --parchment: #faf1dc;
+      --parchment-dark: #ebd9b4;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: radial-gradient(circle at top center, #4c1022 0%, #240610 55%, #0e1120 100%);
+      color: #fdf8ee;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    .font-royal {
+      font-family: 'Cinzel', serif;
+    }
+
+    /* Subtle royal damask-inspired dot pattern overlay */
+    .royal-pattern {
+      background-image: radial-gradient(rgba(212, 175, 55, 0.08) 1px, transparent 1px);
+      background-size: 22px 22px;
+    }
+
+    /* Gold Gradient Text */
+    .text-gold-gradient {
+      background: linear-gradient(135deg, #fff3c4 0%, #e5be53 45%, #b8891f 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Royal Card Panel */
+    .royal-panel {
+      background: linear-gradient(160deg, rgba(56, 14, 28, 0.92), rgba(20, 18, 36, 0.95));
+      border: 1px solid rgba(212, 175, 55, 0.32);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 235, 170, 0.14);
+    }
+
+    /* Gold Action Button */
+    .btn-gold {
+      background: linear-gradient(135deg, #f1cf6d 0%, #d4a32c 55%, #b37e15 100%);
+      color: #24080f;
+      font-weight: 700;
+      box-shadow: 0 6px 18px rgba(212, 163, 44, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    }
+    .btn-gold:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+    .btn-gold:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    /* Secondary Royal Button */
+    .btn-royal-outline {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      color: #f6e08c;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+    .btn-royal-outline:hover {
+      background: rgba(212, 175, 55, 0.14);
+    }
+    .btn-royal-outline:active {
+      transform: scale(0.98);
+    }
+
+    /* 3D Chit Flip Container */
+    .chit-perspective {
+      perspective: 1000px;
+    }
+
+    .chit-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .chit-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .chit-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 1rem;
+    }
+
+    /* Folded Parchment Front */
+    .chit-front {
+      background:
+        linear-gradient(135deg, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0) 48%, rgba(160,120,60,0.12) 50%, rgba(255,255,255,0.15) 100%),
+        linear-gradient(180deg, #fbf3df 0%, #efe0be 100%);
+      border: 2px solid #cfa54a;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35), inset 0 0 18px rgba(166, 124, 46, 0.16);
+      color: #4a1924;
+    }
+
+    /* Subtle paper fold crease lines */
+    .chit-front::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 0.9rem;
+      background:
+        linear-gradient(to right, transparent 49.4%, rgba(140, 100, 40, 0.16) 50%, transparent 50.6%),
+        linear-gradient(to bottom, transparent 49.4%, rgba(140, 100, 40, 0.16) 50%, transparent 50.6%);
+      pointer-events: none;
+    }
+
+    /* Unfolded Parchment Back (Role Reveal) */
+    .chit-back {
+      transform: rotateY(180deg);
+      background: linear-gradient(180deg, #fffaf0 0%, #f5e6c4 100%);
+      border: 2px solid #d4af37;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45), inset 0 0 22px rgba(212, 175, 55, 0.22);
+      color: #2b0812;
+    }
+
+    /* Suspect Pulse Highlight */
+    @keyframes suspectPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(246, 224, 140, 0.55); }
+      50% { box-shadow: 0 0 0 10px rgba(246, 224, 140, 0); }
+    }
+    .suspect-glow {
+      animation: suspectPulse 1.6s infinite;
+    }
+
+    /* Gentle Floating Animation for Chits */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    .chit-hoverable:hover {
+      transform: translateY(-4px) scale(1.02);
+      transition: transform 0.2s ease;
+    }
+
+    /* Confetti Canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.2);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(212, 175, 55, 0.45);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="royal-pattern flex flex-col">
+  <!-- Confetti Canvas for Final Winner Celebration -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-30 backdrop-blur-md bg-[#1d050c]/85 border-b border-amber-500/25">
+    <div class="max-w-2xl mx-auto px-3 py-2.5 flex items-center justify-between gap-2">
+      <!-- Brand Title -->
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-300 to-amber-600 flex items-center justify-center shadow-md shrink-0">
+          <svg class="w-5 h-5 text-[#2b0812]" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1v-1h14v1z"/>
+          </svg>
+        </div>
+        <div class="leading-tight truncate">
+          <h1 class="font-royal text-sm sm:text-base font-bold text-gold-gradient tracking-wide truncate">Raja Rani Chor Sipahi</h1>
+          <p id="header-round-badge" class="text-[11px] text-amber-200/75 font-medium hidden">Round 1 of 5</p>
+        </div>
+      </div>
+
+      <!-- Action Icons -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <!-- Scoreboard Drawer Toggle -->
+        <button id="btn-scoreboard" onclick="toggleScoreboard(true)" class="hidden px-2.5 py-1.5 rounded-lg btn-royal-outline text-xs font-semibold flex items-center gap-1.5" aria-label="Open Scoreboard">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+          </svg>
+          <span class="hidden sm:inline">Scores</span>
+        </button>
+
+        <!-- Rules Modal Button -->
+        <button onclick="toggleRulesModal(true)" class="p-2 rounded-lg btn-royal-outline" title="How to Play" aria-label="How to Play">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+        </button>
+
+        <!-- Sound Mute / Unmute Button -->
+        <button id="btn-mute" onclick="toggleMute()" class="p-2 rounded-lg btn-royal-outline" title="Toggle Sound" aria-label="Toggle Sound">
+          <!-- Sound On Icon -->
+          <svg id="icon-sound-on" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+          </svg>
+          <!-- Sound Off Icon -->
+          <svg id="icon-sound-off" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Compact Live Score Strip (Visible during active gameplay) -->
+    <div id="live-score-strip" class="hidden border-t border-amber-500/15 bg-black/25">
+      <div id="live-score-items" class="max-w-2xl mx-auto px-3 py-1.5 grid grid-cols-4 gap-1.5 text-center">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Stage -->
+  <main id="app-stage" class="flex-1 w-full max-w-2xl mx-auto px-3 py-4 sm:py-6 flex flex-col justify-center">
+    <!-- Dynamic Game Screens Rendered Here -->
+  </main>
+
+  <!-- Scoreboard & Round History Drawer -->
+  <div id="scoreboard-drawer" class="fixed inset-0 z-50 hidden">
+    <div onclick="toggleScoreboard(false)" class="absolute inset-0 bg-black/70 backdrop-blur-sm"></div>
+    <div class="absolute right-0 top-0 bottom-0 w-full max-w-md royal-panel border-l border-amber-500/35 flex flex-col shadow-2xl">
+      <div class="p-4 border-b border-amber-500/20 flex items-center justify-between">
+        <div>
+          <h2 class="font-royal text-lg font-bold text-gold-gradient">Royal Scoreboard</h2>
+          <p class="text-xs text-amber-200/70">Cumulative standings & round history</p>
+        </div>
+        <button onclick="toggleScoreboard(false)" class="p-2 rounded-lg btn-royal-outline" aria-label="Close Scoreboard">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div id="scoreboard-drawer-content" class="flex-1 overflow-y-auto p-4 space-y-5">
+        <!-- Populated dynamically -->
+      </div>
+
+      <div class="p-4 border-t border-amber-500/20 flex gap-2">
+        <button onclick="confirmEndGameEarly()" class="w-full py-2.5 rounded-xl bg-rose-950/80 border border-rose-500/40 text-rose-200 text-sm font-semibold hover:bg-rose-900/80 transition">
+          End Game & View Winner
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- How to Play Rules Modal -->
+  <div id="rules-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div onclick="toggleRulesModal(false)" class="absolute inset-0 bg-black/75 backdrop-blur-sm"></div>
+    <div class="relative w-full max-w-md royal-panel rounded-2xl p-5 sm:p-6 max-h-[88dvh] overflow-y-auto shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="font-royal text-xl font-bold text-gold-gradient">How to Play</h2>
+        <button onclick="toggleRulesModal(false)" class="p-1.5 rounded-lg btn-royal-outline" aria-label="Close Rules">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="space-y-4 text-sm text-amber-50/90">
+        <p class="leading-relaxed">
+          <strong>Raja, Rani, Chor, Sipahi</strong> is a classic 4-player Indian parlor game of mystery and deduction played with 4 folded paper chits.
+        </p>
+
+        <!-- Roles & Points -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="p-3 rounded-xl bg-amber-950/50 border border-amber-400/30">
+            <div class="font-royal font-bold text-amber-300">Raja (King)</div>
+            <div class="text-xs text-amber-100/75 mt-0.5">1,000 Points</div>
+          </div>
+          <div class="p-3 rounded-xl bg-rose-950/50 border border-rose-400/30">
+            <div class="font-royal font-bold text-rose-300">Rani (Queen)</div>
+            <div class="text-xs text-amber-100/75 mt-0.5">800 Points</div>
+          </div>
+          <div class="p-3 rounded-xl bg-sky-950/50 border border-sky-400/30">
+            <div class="font-royal font-bold text-sky-300">Sipahi (Police)</div>
+            <div class="text-xs text-amber-100/75 mt-0.5">500 Points</div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-900/70 border border-slate-500/30">
+            <div class="font-royal font-bold text-slate-300">Chor (Thief)</div>
+            <div class="text-xs text-amber-100/75 mt-0.5">0 Points</div>
+          </div>
+        </div>
+
+        <!-- Round Flow -->
+        <div class="space-y-2 text-xs sm:text-sm text-amber-100/85">
+          <div class="flex gap-2">
+            <span class="font-bold text-amber-400">1.</span>
+            <span>Each player privately picks 1 folded chit, peeks at their role, and hides it before passing the device.</span>
+          </div>
+          <div class="flex gap-2">
+            <span class="font-bold text-amber-400">2.</span>
+            <span>The <strong>Raja</strong> reveals themselves and calls out: <em>"Who is my Sipahi?"</em></span>
+          </div>
+          <div class="flex gap-2">
+            <span class="font-bold text-amber-400">3.</span>
+            <span>The <strong>Sipahi</strong> steps forward and must guess which of the remaining 2 hidden players is the <strong>Chor</strong>.</span>
+          </div>
+          <div class="flex gap-2">
+            <span class="font-bold text-amber-400">4.</span>
+            <span>If Sipahi catches the Chor, everyone keeps their points. If Sipahi wrongly accuses the <strong>Rani</strong>, the Chor escapes and <strong>steals Sipahi's 500 points</strong>!</span>
+          </div>
+        </div>
+
+        <button onclick="toggleRulesModal(false)" class="w-full py-2.5 rounded-xl btn-gold text-sm mt-2">
+          Got It, Let's Play!
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- In-App Confirmation Modal (Replaces native confirm) -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div onclick="closeConfirmModal()" class="absolute inset-0 bg-black/75 backdrop-blur-sm"></div>
+    <div class="relative w-full max-w-sm royal-panel rounded-2xl p-5 text-center shadow-2xl">
+      <h3 class="font-royal text-lg font-bold text-gold-gradient mb-2">End Game Early?</h3>
+      <p class="text-sm text-amber-100/80 mb-5">We will tally the current scores and crown the royal champion now.</p>
+      <div class="flex gap-2.5">
+        <button onclick="closeConfirmModal()" class="flex-1 py-2.5 rounded-xl btn-royal-outline text-sm font-semibold">Cancel</button>
+        <button onclick="finishGameNow()" class="flex-1 py-2.5 rounded-xl btn-gold text-sm">Crown Winner</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       1. AUDIO ENGINE (Lightweight Web Audio API Synthesizer)
+       ========================================================================== */
+    const SoundFX = (() => {
+      let ctx = null;
+      let muted = false;
+
+      function getCtx() {
+        if (!ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) ctx = new AudioContext();
+        }
+        if (ctx && ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+        return ctx;
+      }
+
+      function playTone(freq, duration, type = 'sine', volume = 0.12, delay = 0) {
+        if (muted) return;
+        const c = getCtx();
+        if (!c) return;
+        try {
+          const osc = c.createOscillator();
+          const gain = c.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, c.currentTime + delay);
+
+          gain.gain.setValueAtTime(0.001, c.currentTime + delay);
+          gain.gain.exponentialRampToValueAtTime(volume, c.currentTime + delay + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, c.currentTime + delay + duration);
+
+          osc.connect(gain);
+          gain.connect(c.destination);
+          osc.start(c.currentTime + delay);
+          osc.stop(c.currentTime + delay + duration + 0.02);
+        } catch (e) {
+          // Ignore audio errors on restricted devices
+        }
+      }
+
+      function playPaperFlip() {
+        if (muted) return;
+        const c = getCtx();
+        if (!c) return;
+        try {
+          // Short filtered white noise burst for crisp paper unfold
+          const bufferSize = c.sampleRate * 0.12;
+          const buffer = c.createBuffer(1, bufferSize, c.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.35));
+          }
+          const noise = c.createBufferSource();
+          noise.buffer = buffer;
+
+          const filter = c.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(1400, c.currentTime);
+          filter.Q.setValueAtTime(1.2, c.currentTime);
+
+          const gain = c.createGain();
+          gain.gain.setValueAtTime(0.22, c.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.12);
+
+          noise.connect(filter);
+          filter.connect(gain);
+          gain.connect(c.destination);
+          noise.start();
+        } catch (e) {}
+      }
+
+      function playRoyalChime() {
+        playTone(523.25, 0.25, 'triangle', 0.14, 0);     // C5
+        playTone(659.25, 0.25, 'triangle', 0.14, 0.09);  // E5
+        playTone(783.99, 0.35, 'triangle', 0.15, 0.18);  // G5
+        playTone(1046.5, 0.5, 'sine', 0.12, 0.28);       // C6
+      }
+
+      function playArrestSuccess() {
+        playTone(440, 0.18, 'triangle', 0.14, 0);
+        playTone(554.37, 0.18, 'triangle', 0.14, 0.1);
+        playTone(659.25, 0.32, 'triangle', 0.16, 0.2);
+        playTone(880, 0.45, 'sine', 0.14, 0.32);
+      }
+
+      function playChorEscape() {
+        playTone(392.0, 0.22, 'sawtooth', 0.08, 0);
+        playTone(349.23, 0.22, 'sawtooth', 0.08, 0.16);
+        playTone(311.13, 0.45, 'sawtooth', 0.09, 0.32);
+      }
+
+      function playVictoryFanfare() {
+        const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+        const times = [0, 0.12, 0.24, 0.36, 0.54, 0.68];
+        const durs  = [0.18, 0.18, 0.18, 0.28, 0.16, 0.75];
+        notes.forEach((n, i) => playTone(n, durs[i], 'triangle', 0.15, times[i]));
+      }
+
+      function toggleMute() {
+        muted = !muted;
+        return muted;
+      }
+
+      return {
+        playPaperFlip,
+        playRoyalChime,
+        playArrestSuccess,
+        playChorEscape,
+        playVictoryFanfare,
+        toggleMute
+      };
+    })();
+
+    /* ==========================================================================
+       2. ROLE DEFINITIONS & CUSTOM SVG ILLUSTRATIONS
+       ========================================================================== */
+    const ROLES = {
+      RAJA: {
+        id: 'RAJA',
+        name: 'Raja',
+        subtitle: 'The King',
+        points: 1000,
+        badgeBg: 'bg-amber-500/20 text-amber-800 border-amber-500/40',
+        accent: '#b45309',
+        svg: `
+          <svg class="w-12 h-12 sm:w-14 sm:h-14 mx-auto" viewBox="0 0 64 64" fill="none">
+            <defs>
+              <linearGradient id="crownGrad" x1="8" y1="14" x2="56" y2="52" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#FFE484"/>
+                <stop offset="0.5" stop-color="#D4AF37"/>
+                <stop offset="1" stop-color="#9A6B11"/>
+              </linearGradient>
+            </defs>
+            <path d="M10 44L6 20L20 30L32 14L44 30L58 20L54 44H10Z" fill="url(#crownGrad)" stroke="#6B4707" stroke-width="2.5" stroke-linejoin="round"/>
+            <rect x="10" y="44" width="44" height="7" rx="3" fill="#8C1D35" stroke="#6B4707" stroke-width="2"/>
+            <circle cx="32" cy="12" r="3.5" fill="#DC2626" stroke="#6B4707" stroke-width="1.5"/>
+            <circle cx="6" cy="18" r="2.8" fill="#FDE047" stroke="#6B4707" stroke-width="1.5"/>
+            <circle cx="58" cy="18" r="2.8" fill="#FDE047" stroke="#6B4707" stroke-width="1.5"/>
+            <circle cx="32" cy="36" r="3.5" fill="#DC2626"/>
+            <circle cx="20" cy="37" r="2.5" fill="#2563EB"/>
+            <circle cx="44" cy="37" r="2.5" fill="#2563EB"/>
+          </svg>
+        `
+      },
+      RANI: {
+        id: 'RANI',
+        name: 'Rani',
+        subtitle: 'The Queen',
+        points: 800,
+        badgeBg: 'bg-rose-500/20 text-rose-800 border-rose-500/40',
+        accent: '#be123c',
+        svg: `
+          <svg class="w-12 h-12 sm:w-14 sm:h-14 mx-auto" viewBox="0 0 64 64" fill="none">
+            <defs>
+              <linearGradient id="tiaraGrad" x1="10" y1="18" x2="54" y2="48" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#FDE68A"/>
+                <stop offset="0.55" stop-color="#F472B6"/>
+                <stop offset="1" stop-color="#BE123C"/>
+              </linearGradient>
+            </defs>
+            <path d="M12 44C12 32 18 24 24 30C27 22 32 16 32 16C32 16 37 22 40 30C46 24 52 32 52 44H12Z" fill="url(#tiaraGrad)" stroke="#881337" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M10 44H54V48C54 49.6569 52.6569 51 51 51H13C11.3431 51 10 49.6569 10 48V44Z" fill="#D4AF37" stroke="#881337" stroke-width="2"/>
+            <path d="M32 23L35.5 30L32 37L28.5 30L32 23Z" fill="#FFF1F2" stroke="#881337" stroke-width="1.5"/>
+            <circle cx="32" cy="13" r="3" fill="#FDE047" stroke="#881337" stroke-width="1.5"/>
+          </svg>
+        `
+      },
+      SIPAHI: {
+        id: 'SIPAHI',
+        name: 'Sipahi',
+        subtitle: 'The Police',
+        points: 500,
+        badgeBg: 'bg-sky-500/20 text-sky-900 border-sky-500/40',
+        accent: '#0369a1',
+        svg: `
+          <svg class="w-12 h-12 sm:w-14 sm:h-14 mx-auto" viewBox="0 0 64 64" fill="none">
+            <defs>
+              <linearGradient id="shieldGrad" x1="14" y1="10" x2="50" y2="54" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#38BDF8"/>
+                <stop offset="0.5" stop-color="#0284C7"/>
+                <stop offset="1" stop-color="#0C4A6E"/>
+              </linearGradient>
+            </defs>
+            <path d="M32 8L52 16V31C52 43.5 43.4 52.8 32 56C20.6 52.8 12 43.5 12 31V16L32 8Z" fill="url(#shieldGrad)" stroke="#D4AF37" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M32 19L35.2 26.2L43 27.1L37.2 32.3L38.8 40L32 36.1L25.2 40L26.8 32.3L21 27.1L28.8 26.2L32 19Z" fill="#FDE047" stroke="#92400E" stroke-width="1.5" stroke-linejoin="round"/>
+          </svg>
+        `
+      },
+      CHOR: {
+        id: 'CHOR',
+        name: 'Chor',
+        subtitle: 'The Thief',
+        points: 0,
+        badgeBg: 'bg-slate-800/15 text-slate-800 border-slate-600/40',
+        accent: '#334155',
+        svg: `
+          <svg class="w-12 h-12 sm:w-14 sm:h-14 mx-auto" viewBox="0 0 64 64" fill="none">
+            <path d="M10 30C10 22 19 18 32 18C45 18 54 22 54 30C54 38 47 44 39 43C35.5 42.5 34 39 32 39C30 39 28.5 42.5 25 43C17 44 10 38 10 30Z" fill="#1E293B" stroke="#0F172A" stroke-width="2.5"/>
+            <ellipse cx="22.5" cy="30.5" rx="5.5" ry="3.5" fill="#F8FAFC"/>
+            <ellipse cx="41.5" cy="30.5" rx="5.5" ry="3.5" fill="#F8FAFC"/>
+            <circle cx="23.5" cy="30.5" r="2" fill="#0F172A"/>
+            <circle cx="40.5" cy="30.5" r="2" fill="#0F172A"/>
+            <path d="M10 28L5 25M54 28L59 25" stroke="#334155" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        `
+      }
+    };
+
+    /* ==========================================================================
+       3. GAME STATE
+       ========================================================================== */
+    const state = {
+      phase: 'SETUP', // SETUP | PASS_TO_PICK | PICK_CHIT | ROYAL_ANNOUNCE | CATCH_CHOR | ROUND_RESULT | GAME_OVER
+      totalRounds: 5, // 5, 10, or Infinity
+      currentRound: 1,
+      players: [
+        { id: 0, name: 'Player 1', isBot: false, score: 0, role: null, chitIdx: null },
+        { id: 1, name: 'Player 2', isBot: false, score: 0, role: null, chitIdx: null },
+        { id: 2, name: 'Player 3', isBot: false, score: 0, role: null, chitIdx: null },
+        { id: 3, name: 'Player 4', isBot: false, score: 0, role: null, chitIdx: null }
+      ],
+      chits: [], // Array of 4: { roleKey, pickedByPlayerId }
+      pickOrder: [0, 1, 2, 3],
+      currentPickerTurn: 0,
+      peekingChitIdx: null, // Index of chit currently unfolded by active player
+      sipahiRevealed: false,
+      sipahiGuessPlayerId: null,
+      roundOutcome: null, // { caught: bool, pointsAwarded: { [playerId]: number }, rajaId, raniId, sipahiId, chorId }
+      history: [], // Array of round summaries
+      botTimer: null
+    };
+
+    /* ==========================================================================
+       4. UTILITY FUNCTIONS
+       ========================================================================== */
+    function shuffleArray(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function clearBotTimer() {
+      if (state.botTimer) {
+        clearTimeout(state.botTimer);
+        state.botTimer = null;
+      }
+    }
+
+    /* ==========================================================================
+       5. HEADER & DRAWER UPDATES
+       ========================================================================== */
+    function updateHeaderUI() {
+      const roundBadge = document.getElementById('header-round-badge');
+      const btnScoreboard = document.getElementById('btn-scoreboard');
+      const liveStrip = document.getElementById('live-score-strip');
+      const liveItems = document.getElementById('live-score-items');
+
+      const inGame = state.phase !== 'SETUP' && state.phase !== 'GAME_OVER';
+
+      if (inGame) {
+        roundBadge.classList.remove('hidden');
+        roundBadge.textContent = state.totalRounds === Infinity
+          ? `Round ${state.currentRound} • Unlimited`
+          : `Round ${state.currentRound} of ${state.totalRounds}`;
+        btnScoreboard.classList.remove('hidden');
+        liveStrip.classList.remove('hidden');
+
+        liveItems.innerHTML = state.players.map(p => `
+          <div class="rounded-lg bg-white/5 px-1.5 py-1 border border-amber-500/15 truncate">
+            <div class="text-[10px] text-amber-200/75 truncate">${escapeHtml(p.name)}</div>
+            <div class="text-xs font-bold text-amber-300">${p.score.toLocaleString()}</div>
+          </div>
+        `).join('');
+      } else {
+        roundBadge.classList.add('hidden');
+        btnScoreboard.classList.add('hidden');
+        liveStrip.classList.add('hidden');
+      }
+    }
+
+    function toggleMute() {
+      const isMuted = SoundFX.toggleMute();
+      document.getElementById('icon-sound-on').classList.toggle('hidden', isMuted);
+      document.getElementById('icon-sound-off').classList.toggle('hidden', !isMuted);
+    }
+
+    function toggleRulesModal(show) {
+      document.getElementById('rules-modal').classList.toggle('hidden', !show);
+    }
+
+    function toggleScoreboard(show) {
+      const drawer = document.getElementById('scoreboard-drawer');
+      if (show) {
+        renderScoreboardDrawer();
+        drawer.classList.remove('hidden');
+      } else {
+        drawer.classList.add('hidden');
+      }
+    }
+
+    function confirmEndGameEarly() {
+      toggleScoreboard(false);
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal').classList.add('hidden');
+    }
+
+    function finishGameNow() {
+      closeConfirmModal();
+      clearBotTimer();
+      state.phase = 'GAME_OVER';
+      render();
+      SoundFX.playVictoryFanfare();
+      startConfetti();
+    }
+
+    function renderScoreboardDrawer() {
+      const container = document.getElementById('scoreboard-drawer-content');
+      const sorted = [...state.players].sort((a, b) => b.score - a.score);
+
+      const standingsHtml = sorted.map((p, idx) => `
+        <div class="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-amber-500/20">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${idx === 0 ? 'bg-amber-400 text-[#2b0812]' : 'bg-white/10 text-amber-200'}">
+              #${idx + 1}
+            </div>
+            <div class="truncate">
+              <div class="font-semibold text-sm text-amber-50 truncate">${escapeHtml(p.name)}</div>
+              <div class="text-[11px] text-amber-200/60">${p.isBot ? 'AI Bot' : 'Human'}</div>
+            </div>
+          </div>
+          <div class="font-royal text-base font-bold text-amber-300 shrink-0">${p.score.toLocaleString()}</div>
+        </div>
+      `).join('');
+
+      const historyRows = state.history.length === 0
+        ? `<p class="text-xs text-amber-200/60 text-center py-4">No completed rounds yet.</p>`
+        : `
+          <div class="overflow-x-auto rounded-xl border border-amber-500/20">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-amber-500/15 text-amber-200">
+                <tr>
+                  <th class="px-2.5 py-2">Rd</th>
+                  ${state.players.map(p => `<th class="px-2 py-2 truncate max-w-[70px]">${escapeHtml(p.name)}</th>`).join('')}
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-amber-500/10">
+                ${state.history.map(h => `
+                  <tr class="bg-black/20">
+                    <td class="px-2.5 py-2 font-semibold text-amber-300">#${h.round}</td>
+                    ${state.players.map(p => {
+                      const pts = h.pointsAwarded[p.id] || 0;
+                      const role = ROLES[h.roles[p.id]].name;
+                      return `
+                        <td class="px-2 py-2">
+                          <div class="font-bold text-amber-100">+${pts}</div>
+                          <div class="text-[10px] text-amber-200/60">${role}</div>
+                        </td>
+                      `;
+                    }).join('')}
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+
+      container.innerHTML = `
+        <div>
+          <h3 class="text-xs uppercase tracking-wider text-amber-300/80 font-bold mb-2.5">Leaderboard</h3>
+          <div class="space-y-2">${standingsHtml}</div>
+        </div>
+        <div>
+          <h3 class="text-xs uppercase tracking-wider text-amber-300/80 font-bold mb-2.5">Round History (${state.history.length})</h3>
+          ${historyRows}
+        </div>
+      `;
+    }
+
+    /* ==========================================================================
+       6. GAME FLOW CONTROLLERS
+       ========================================================================== */
+    function startGame() {
+      // Read player names from setup inputs
+      for (let i = 0; i < 4; i++) {
+        const input = document.getElementById(`player-name-${i}`);
+        const val = input ? input.value.trim() : '';
+        state.players[i].name = val || `Player ${i + 1}`;
+        state.players[i].score = 0;
+      }
+      state.currentRound = 1;
+      state.history = [];
+      SoundFX.playRoyalChime();
+      startNewRound();
+    }
+
+    function startNewRound() {
+      clearBotTimer();
+      const shuffledRoles = shuffleArray(['RAJA', 'RANI', 'SIPAHI', 'CHOR']);
+      state.chits = shuffledRoles.map(roleKey => ({ roleKey, pickedByPlayerId: null }));
+
+      state.players.forEach(p => {
+        p.role = null;
+        p.chitIdx = null;
+      });
+
+      // Rotate starting picker each round for fairness
+      const startIdx = (state.currentRound - 1) % 4;
+      state.pickOrder = [0, 1, 2, 3].map(offset => (startIdx + offset) % 4);
+      state.currentPickerTurn = 0;
+      state.peekingChitIdx = null;
+      state.sipahiRevealed = false;
+      state.sipahiGuessPlayerId = null;
+      state.roundOutcome = null;
+
+      advanceToCurrentPicker();
+    }
+
+    function advanceToCurrentPicker() {
+      clearBotTimer();
+      if (state.currentPickerTurn >= 4) {
+        // All 4 chits picked -> Royal Announcement Phase
+        state.phase = 'ROYAL_ANNOUNCE';
+        render();
+        SoundFX.playRoyalChime();
+        return;
+      }
+
+      const activePlayer = state.players[state.pickOrder[state.currentPickerTurn]];
+      if (activePlayer.isBot) {
+        state.phase = 'PASS_TO_PICK';
+        render();
+        // Bot automatically picks a random available chit after a short delay
+        state.botTimer = setTimeout(() => {
+          const availableIndices = state.chits
+            .map((c, idx) => (c.pickedByPlayerId === null ? idx : -1))
+            .filter(idx => idx !== -1);
+          const chosenIdx = availableIndices[Math.floor(Math.random() * availableIndices.length)];
+          assignChitToPlayer(activePlayer.id, chosenIdx);
+          SoundFX.playPaperFlip();
+          state.currentPickerTurn++;
+          advanceToCurrentPicker();
+        }, 850);
+      } else {
+        state.phase = 'PASS_TO_PICK';
+        render();
+      }
+    }
+
+    function readyToPickChit() {
+      state.phase = 'PICK_CHIT';
+      state.peekingChitIdx = null;
+      render();
+    }
+
+    function pickChit(chitIdx) {
+      if (state.phase !== 'PICK_CHIT' || state.peekingChitIdx !== null) return;
+      if (state.chits[chitIdx].pickedByPlayerId !== null) return;
+
+      const activePlayer = state.players[state.pickOrder[state.currentPickerTurn]];
+      assignChitToPlayer(activePlayer.id, chitIdx);
+      state.peekingChitIdx = chitIdx;
+      SoundFX.playPaperFlip();
+      render();
+    }
+
+    function assignChitToPlayer(playerId, chitIdx) {
+      state.chits[chitIdx].pickedByPlayerId = playerId;
+      state.players[playerId].role = state.chits[chitIdx].roleKey;
+      state.players[playerId].chitIdx = chitIdx;
+    }
+
+    function hideAndPass() {
+      SoundFX.playPaperFlip();
+      state.peekingChitIdx = null;
+      state.currentPickerTurn++;
+      advanceToCurrentPicker();
+    }
+
+    function revealSipahi() {
+      state.sipahiRevealed = true;
+      SoundFX.playRoyalChime();
+      render();
+    }
+
+    function proceedToCatchChor() {
+      state.phase = 'CATCH_CHOR';
+      render();
+
+      const sipahi = state.players.find(p => p.role === 'SIPAHI');
+      if (sipahi && sipahi.isBot) {
+        // Bot Sipahi makes a deduction after a short suspenseful delay
+        state.botTimer = setTimeout(() => {
+          const suspects = state.players.filter(p => p.role === 'RANI' || p.role === 'CHOR');
+          const guess = suspects[Math.floor(Math.random() * suspects.length)];
+          makeSipahiGuess(guess.id);
+        }, 1450);
+      }
+    }
+
+    function makeSipahiGuess(suspectPlayerId) {
+      if (state.phase !== 'CATCH_CHOR') return;
+      clearBotTimer();
+
+      const raja = state.players.find(p => p.role === 'RAJA');
+      const rani = state.players.find(p => p.role === 'RANI');
+      const sipahi = state.players.find(p => p.role === 'SIPAHI');
+      const chor = state.players.find(p => p.role === 'CHOR');
+
+      const caught = suspectPlayerId === chor.id;
+      const pointsAwarded = {
+        [raja.id]: 1000,
+        [rani.id]: 800,
+        [sipahi.id]: caught ? 500 : 0,
+        [chor.id]: caught ? 0 : 500
+      };
+
+      // Update cumulative scores
+      state.players.forEach(p => {
+        p.score += pointsAwarded[p.id];
+      });
+
+      state.sipahiGuessPlayerId = suspectPlayerId;
+      state.roundOutcome = {
+        caught,
+        pointsAwarded,
+        rajaId: raja.id,
+        raniId: rani.id,
+        sipahiId: sipahi.id,
+        chorId: chor.id
+      };
+
+      // Log round in history
+      const rolesMap = {};
+      state.players.forEach(p => { rolesMap[p.id] = p.role; });
+      state.history.push({
+        round: state.currentRound,
+        caught,
+        roles: rolesMap,
+        pointsAwarded
+      });
+
+      state.phase = 'ROUND_RESULT';
+      render();
+
+      if (caught) {
+        SoundFX.playArrestSuccess();
+      } else {
+        SoundFX.playChorEscape();
+      }
+    }
+
+    function nextRoundOrFinish() {
+      if (state.currentRound >= state.totalRounds) {
+        state.phase = 'GAME_OVER';
+        render();
+        SoundFX.playVictoryFanfare();
+        startConfetti();
+      } else {
+        state.currentRound++;
+        startNewRound();
+      }
+    }
+
+    function resetToSetup() {
+      stopConfetti();
+      clearBotTimer();
+      state.phase = 'SETUP';
+      render();
+    }
+
+    function playAgainSamePlayers() {
+      stopConfetti();
+      state.players.forEach(p => { p.score = 0; });
+      state.currentRound = 1;
+      state.history = [];
+      SoundFX.playRoyalChime();
+      startNewRound();
+    }
+
+    /* ==========================================================================
+       7. SETUP CONTROLS
+       ========================================================================== */
+    function toggleBot(playerIndex) {
+      if (playerIndex === 0) return; // Player 1 is always Human
+      state.players[playerIndex].isBot = !state.players[playerIndex].isBot;
+      if (state.players[playerIndex].isBot && state.players[playerIndex].name === `Player ${playerIndex + 1}`) {
+        state.players[playerIndex].name = `Bot ${playerIndex + 1}`;
+      } else if (!state.players[playerIndex].isBot && state.players[playerIndex].name === `Bot ${playerIndex + 1}`) {
+        state.players[playerIndex].name = `Player ${playerIndex + 1}`;
+      }
+      render();
+    }
+
+    function setTotalRounds(val) {
+      state.totalRounds = val;
+      render();
+    }
+
+    /* ==========================================================================
+       8. RENDER FUNCTIONS FOR EACH PHASE
+       ========================================================================== */
+    function render() {
+      updateHeaderUI();
+      const stage = document.getElementById('app-stage');
+
+      switch (state.phase) {
+        case 'SETUP':
+          stage.innerHTML = renderSetupScreen();
+          break;
+        case 'PASS_TO_PICK':
+          stage.innerHTML = renderPassScreen();
+          break;
+        case 'PICK_CHIT':
+          stage.innerHTML = renderPickChitScreen();
+          break;
+        case 'ROYAL_ANNOUNCE':
+          stage.innerHTML = renderRoyalAnnounceScreen();
+          break;
+        case 'CATCH_CHOR':
+          stage.innerHTML = renderCatchChorScreen();
+          break;
+        case 'ROUND_RESULT':
+          stage.innerHTML = renderRoundResultScreen();
+          break;
+        case 'GAME_OVER':
+          stage.innerHTML = renderGameOverScreen();
+          break;
+      }
+    }
+
+    function renderSetupScreen() {
+      const roundOptions = [
+        { label: '5 Rounds', val: 5 },
+        { label: '10 Rounds', val: 10 },
+        { label: 'Unlimited', val: Infinity }
+      ];
+
+      return `
+        <div class="royal-panel rounded-3xl p-5 sm:p-7 space-y-6">
+          <!-- Hero Header -->
+          <div class="text-center space-y-1.5">
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-[11px] font-semibold text-amber-300 uppercase tracking-widest">
+              Classic 4-Player Parlor Game
+            </div>
+            <h2 class="font-royal text-2xl sm:text-3xl font-extrabold text-gold-gradient">
+              Raja, Rani, Chor, Sipahi
+            </h2>
+            <p class="text-xs sm:text-sm text-amber-100/75">
+              Pick a folded chit, keep your secret, and catch the Chor!
+            </p>
+          </div>
+
+          <!-- 4 Player Inputs -->
+          <div class="space-y-2.5">
+            <label class="block text-xs font-bold uppercase tracking-wider text-amber-300/85">Players</label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${state.players.map((p, idx) => `
+                <div class="flex items-center gap-2 p-2 rounded-xl bg-black/25 border border-amber-500/20">
+                  <div class="w-7 h-7 rounded-lg bg-amber-500/20 text-amber-300 font-bold text-xs flex items-center justify-center shrink-0">
+                    P${idx + 1}
+                  </div>
+                  <input
+                    id="player-name-${idx}"
+                    type="text"
+                    maxlength="16"
+                    value="${escapeHtml(p.name)}"
+                    oninput="state.players[${idx}].name = this.value"
+                    placeholder="Player ${idx + 1}"
+                    class="w-full bg-transparent text-sm text-amber-50 placeholder-amber-200/40 focus:outline-none"
+                  />
+                  ${idx > 0 ? `
+                    <button
+                      type="button"
+                      onclick="toggleBot(${idx})"
+                      class="px-2.5 py-1 rounded-lg text-[11px] font-bold shrink-0 transition ${p.isBot ? 'bg-sky-500/25 text-sky-200 border border-sky-400/40' : 'bg-white/10 text-amber-200 border border-amber-400/25'}"
+                    >
+                      ${p.isBot ? 'Bot' : 'Human'}
+                    </button>
+                  ` : `
+                    <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold shrink-0 bg-amber-500/15 text-amber-300 border border-amber-400/25">
+                      Host
+                    </span>
+                  `}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Round Count Selector -->
+          <div class="space-y-2.5">
+            <label class="block text-xs font-bold uppercase tracking-wider text-amber-300/85">Match Length</label>
+            <div class="grid grid-cols-3 gap-2">
+              ${roundOptions.map(opt => {
+                const active = state.totalRounds === opt.val;
+                return `
+                  <button
+                    type="button"
+                    onclick="setTotalRounds(${opt.val === Infinity ? 'Infinity' : opt.val})"
+                    class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition ${
+                      active
+                        ? 'bg-gradient-to-br from-amber-300 to-amber-500 text-[#2b0812] shadow-md'
+                        : 'bg-white/5 text-amber-100/80 border border-amber-500/25 hover:bg-white/10'
+                    }"
+                  >
+                    ${opt.label}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Start & Rules Buttons -->
+          <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+            <button onclick="startGame()" class="flex-1 py-3.5 rounded-2xl btn-gold text-base tracking-wide">
+              Deal the Chits
+            </button>
+            <button onclick="toggleRulesModal(true)" class="py-3.5 px-5 rounded-2xl btn-royal-outline text-sm font-semibold">
+              How to Play
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPassScreen() {
+      const activePlayer = state.players[state.pickOrder[state.currentPickerTurn]];
+      const remaining = 4 - state.currentPickerTurn;
+
+      if (activePlayer.isBot) {
+        return `
+          <div class="royal-panel rounded-3xl p-7 text-center space-y-5 max-w-md mx-auto w-full">
+            <div class="w-16 h-16 mx-auto rounded-2xl bg-sky-500/20 border border-sky-400/40 flex items-center justify-center animate-pulse">
+              <svg class="w-8 h-8 text-sky-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+              </svg>
+            </div>
+            <div>
+              <p class="text-xs uppercase tracking-widest text-amber-300/75 font-bold">Chit ${state.currentPickerTurn + 1} of 4</p>
+              <h2 class="font-royal text-2xl font-bold text-gold-gradient mt-1">${escapeHtml(activePlayer.name)}</h2>
+              <p class="text-sm text-amber-100/80 mt-2">Picking a folded chit...</p>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="royal-panel rounded-3xl p-6 sm:p-8 text-center space-y-5 max-w-md mx-auto w-full">
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-xs font-semibold text-amber-300">
+            Chit ${state.currentPickerTurn + 1} of 4 • ${remaining} left on table
+          </div>
+
+          <div class="space-y-1.5">
+            <p class="text-xs uppercase tracking-widest text-amber-200/70">Pass the device to</p>
+            <h2 class="font-royal text-3xl font-extrabold text-gold-gradient">${escapeHtml(activePlayer.name)}</h2>
+          </div>
+
+          <p class="text-xs sm:text-sm text-amber-100/75 leading-relaxed">
+            Make sure other players aren't peeking at the screen before you pick your folded chit.
+          </p>
+
+          <button onclick="readyToPickChit()" class="w-full py-3.5 rounded-2xl btn-gold text-base">
+            I'm ${escapeHtml(activePlayer.name)} — Pick a Chit
+          </button>
+        </div>
+      `;
+    }
+
+    function renderPickChitScreen() {
+      const activePlayer = state.players[state.pickOrder[state.currentPickerTurn]];
+      const isPeeking = state.peekingChitIdx !== null;
+
+      return `
+        <div class="space-y-4 w-full">
+          <!-- Prompt Banner -->
+          <div class="text-center space-y-1">
+            <h2 class="font-royal text-xl sm:text-2xl font-bold text-gold-gradient">
+              ${isPeeking ? `${escapeHtml(activePlayer.name)}'s Secret Role` : `${escapeHtml(activePlayer.name)}, Tap a Chit`}
+            </h2>
+            <p class="text-xs sm:text-sm text-amber-100/75">
+              ${isPeeking ? 'Memorize your role, then hide it before passing!' : 'Choose one of the remaining folded paper chits below.'}
+            </p>
+          </div>
+
+          <!-- 2x2 Grid of Folded Chits -->
+          <div class="grid grid-cols-2 gap-3 sm:gap-4 max-w-md mx-auto">
+            ${state.chits.map((chit, idx) => {
+              const isPicked = chit.pickedByPlayerId !== null;
+              const isBeingPeeked = state.peekingChitIdx === idx;
+              const role = ROLES[chit.roleKey];
+              const ownerName = isPicked ? state.players[chit.pickedByPlayerId].name : '';
+
+              return `
+                <div class="chit-perspective h-44 sm:h-52">
+                  <div
+                    onclick="${!isPicked && !isPeeking ? `pickChit(${idx})` : ''}"
+                    class="chit-inner ${isBeingPeeked ? 'is-flipped' : ''} ${!isPicked && !isPeeking ? 'cursor-pointer chit-hoverable' : ''}"
+                  >
+                    <!-- Front: Folded Paper Chit -->
+                    <div class="chit-face chit-front flex flex-col items-center justify-center p-3 text-center ${isPicked && !isBeingPeeked ? 'opacity-55 grayscale-[30%]' : ''}">
+                      <div class="w-11 h-11 rounded-full bg-[#4a0e1c]/10 border border-[#cfa54a] flex items-center justify-center mb-2">
+                        <span class="font-royal text-lg font-bold text-[#6e1c2e]">${idx + 1}</span>
+                      </div>
+                      <div class="font-royal text-sm font-bold text-[#4a1924]">
+                        ${isPicked ? 'Claimed' : 'Folded Chit'}
+                      </div>
+                      <div class="text-[11px] text-[#7c4d25] mt-0.5 truncate max-w-full px-1">
+                        ${isPicked ? escapeHtml(ownerName) : 'Tap to unfold'}
+                      </div>
+                    </div>
+
+                    <!-- Back: Unfolded Role Reveal -->
+                    <div class="chit-face chit-back flex flex-col items-center justify-center p-3 text-center">
+                      ${role.svg}
+                      <div class="font-royal text-lg sm:text-xl font-extrabold mt-1.5" style="color: ${role.accent}">
+                        ${role.name}
+                      </div>
+                      <div class="text-[11px] font-semibold text-stone-600">${role.subtitle}</div>
+                      <div class="mt-2 px-2.5 py-0.5 rounded-full text-xs font-bold border ${role.badgeBg}">
+                        ${role.points.toLocaleString()} pts
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Hide & Pass Action Button -->
+          <div class="max-w-md mx-auto pt-1 min-h-[54px]">
+            ${isPeeking ? `
+              <button onclick="hideAndPass()" class="w-full py-3.5 rounded-2xl btn-gold text-base">
+                Hide Chit & Pass Device
+              </button>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderRoyalAnnounceScreen() {
+      const raja = state.players.find(p => p.role === 'RAJA');
+      const sipahi = state.players.find(p => p.role === 'SIPAHI');
+
+      return `
+        <div class="space-y-4 w-full">
+          <!-- Royal Speech Banner -->
+          <div class="royal-panel rounded-2xl p-4 text-center space-y-1.5">
+            <div class="text-xs uppercase tracking-widest text-amber-300 font-bold">Royal Court Convenes</div>
+            <h2 class="font-royal text-lg sm:text-xl font-bold text-amber-50">
+              ${!state.sipahiRevealed
+                ? `👑 ${escapeHtml(raja.name)} announces: "Who is my Sipahi?"`
+                : `🛡️ ${escapeHtml(sipahi.name)} steps forward as Sipahi!`}
+            </h2>
+            <p class="text-xs text-amber-200/75">
+              ${!state.sipahiRevealed
+                ? 'All 4 chits have been drawn. The Raja reveals their crown!'
+                : 'Two players remain hidden: one is the Rani, one is the Chor.'}
+            </p>
+          </div>
+
+          <!-- 4 Player Cards -->
+          <div class="grid grid-cols-2 gap-3 sm:gap-4 max-w-md mx-auto">
+            ${state.players.map(p => {
+              const showFace = p.role === 'RAJA' || (p.role === 'SIPAHI' && state.sipahiRevealed);
+              const role = ROLES[p.role];
+              return renderPlayerTableCard(p, role, showFace, false, null);
+            }).join('')}
+          </div>
+
+          <!-- Next Action -->
+          <div class="max-w-md mx-auto pt-1">
+            ${!state.sipahiRevealed ? `
+              <button onclick="revealSipahi()" class="w-full py-3.5 rounded-2xl btn-gold text-base">
+                Reveal the Sipahi
+              </button>
+            ` : `
+              <button onclick="proceedToCatchChor()" class="w-full py-3.5 rounded-2xl btn-gold text-base">
+                Catch the Chor!
+              </button>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCatchChorScreen() {
+      const sipahi = state.players.find(p => p.role === 'SIPAHI');
+
+      return `
+        <div class="space-y-4 w-full">
+          <!-- Sipahi Prompt -->
+          <div class="royal-panel rounded-2xl p-4 text-center space-y-1">
+            <div class="text-xs uppercase tracking-widest text-sky-300 font-bold">
+              ${sipahi.isBot ? 'AI Sipahi is Investigating...' : 'Sipahi\'s Turn to Arrest'}
+            </div>
+            <h2 class="font-royal text-lg sm:text-xl font-bold text-gold-gradient">
+              ${escapeHtml(sipahi.name)}, who is the CHOR?
+            </h2>
+            <p class="text-xs text-amber-100/75">
+              ${sipahi.isBot
+                ? 'Analyzing the two hidden suspects...'
+                : 'Tap one of the two glowing hidden chits below to arrest them!'}
+            </p>
+          </div>
+
+          <!-- 4 Player Cards -->
+          <div class="grid grid-cols-2 gap-3 sm:gap-4 max-w-md mx-auto">
+            ${state.players.map(p => {
+              const isRevealed = p.role === 'RAJA' || p.role === 'SIPAHI';
+              const isSelectable = !isRevealed && !sipahi.isBot;
+              const role = ROLES[p.role];
+              return renderPlayerTableCard(
+                p,
+                role,
+                isRevealed,
+                isSelectable,
+                isSelectable ? `makeSipahiGuess(${p.id})` : null
+              );
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderRoundResultScreen() {
+      const { caught, pointsAwarded, sipahiId, chorId } = state.roundOutcome;
+      const sipahi = state.players[sipahiId];
+      const chor = state.players[chorId];
+      const isLastRound = state.currentRound >= state.totalRounds;
+
+      return `
+        <div class="space-y-4 w-full">
+          <!-- Outcome Banner -->
+          <div class="rounded-2xl p-4 text-center border ${
+            caught
+              ? 'bg-emerald-950/75 border-emerald-400/45'
+              : 'bg-rose-950/80 border-rose-400/45'
+          } shadow-lg space-y-1">
+            <div class="text-xs font-bold uppercase tracking-widest ${caught ? 'text-emerald-300' : 'text-rose-300'}">
+              ${caught ? 'Justice Served!' : 'Wrong Accusation!'}
+            </div>
+            <h2 class="font-royal text-xl sm:text-2xl font-extrabold text-amber-50">
+              ${caught
+                ? `${escapeHtml(sipahi.name)} caught ${escapeHtml(chor.name)}!`
+                : `${escapeHtml(chor.name)} escaped & stole 500 pts!`}
+            </h2>
+            <p class="text-xs text-amber-100/80">
+              ${caught
+                ? 'Sipahi earns 500 points and the Chor gets 0.'
+                : 'Sipahi wrongly accused the Rani — Chor takes Sipahi\'s 500 points!'}
+            </p>
+          </div>
+
+          <!-- All 4 Chits Unfolded with Points Awarded -->
+          <div class="grid grid-cols-2 gap-3 sm:gap-4 max-w-md mx-auto">
+            ${state.players.map(p => {
+              const role = ROLES[p.role];
+              const pts = pointsAwarded[p.id];
+              const wasAccused = p.id === state.sipahiGuessPlayerId;
+              return `
+                <div class="rounded-2xl p-3.5 text-center bg-gradient-to-b from-[#fffaf0] to-[#f4e4c1] border-2 ${wasAccused ? (caught ? 'border-emerald-500 ring-2 ring-emerald-400/50' : 'border-rose-500 ring-2 ring-rose-400/50') : 'border-[#d4af37]'} text-[#2b0812] shadow-xl relative">
+                  ${wasAccused ? `
+                    <span class="absolute -top-2.5 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider text-white ${caught ? 'bg-emerald-600' : 'bg-rose-600'} shadow">
+                      ${caught ? 'Arrested' : 'Wrongly Accused'}
+                    </span>
+                  ` : ''}
+                  <div class="text-xs font-bold text-stone-700 truncate mb-1">${escapeHtml(p.name)}</div>
+                  ${role.svg}
+                  <div class="font-royal text-base font-extrabold mt-1" style="color: ${role.accent}">${role.name}</div>
+                  <div class="mt-1.5 inline-block px-2.5 py-0.5 rounded-full text-xs font-extrabold ${pts > 0 ? 'bg-emerald-600/15 text-emerald-800 border border-emerald-600/30' : 'bg-stone-500/15 text-stone-600 border border-stone-400/30'}">
+                    +${pts.toLocaleString()} pts
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Next Round / End Game Actions -->
+          <div class="max-w-md mx-auto flex flex-col sm:flex-row gap-2.5 pt-1">
+            <button onclick="nextRoundOrFinish()" class="flex-1 py-3.5 rounded-2xl btn-gold text-base">
+              ${isLastRound ? 'View Final Champion' : `Start Round ${state.currentRound + 1}`}
+            </button>
+            ${state.totalRounds === Infinity ? `
+              <button onclick="confirmEndGameEarly()" class="py-3.5 px-5 rounded-2xl btn-royal-outline text-sm font-semibold">
+                End Game
+              </button>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPlayerTableCard(player, role, isRevealed, isSelectable, onClickExpr) {
+      return `
+        <div class="chit-perspective h-44 sm:h-48">
+          <div
+            ${onClickExpr ? `onclick="${onClickExpr}"` : ''}
+            class="chit-inner ${isRevealed ? 'is-flipped' : ''} ${isSelectable ? 'cursor-pointer chit-hoverable' : ''}"
+          >
+            <!-- Face-Down Suspect Chit -->
+            <div class="chit-face chit-front flex flex-col items-center justify-center p-3 text-center ${isSelectable ? 'suspect-glow border-amber-300' : ''}">
+              <div class="text-xs font-bold uppercase tracking-wider text-[#7c4d25] mb-1">Hidden Chit</div>
+              <div class="font-royal text-base sm:text-lg font-extrabold text-[#4a0e1c] truncate max-w-full px-1">
+                ${escapeHtml(player.name)}
+              </div>
+              ${isSelectable ? `
+                <div class="mt-2.5 px-3 py-1 rounded-full bg-[#4a0e1c] text-amber-200 text-[11px] font-bold shadow">
+                  Tap to Arrest
+                </div>
+              ` : `
+                <div class="mt-2 text-[11px] text-[#7c4d25]/80">Rani or Chor?</div>
+              `}
+            </div>
+
+            <!-- Face-Up Revealed Chit -->
+            <div class="chit-face chit-back flex flex-col items-center justify-center p-3 text-center">
+              <div class="text-xs font-bold text-stone-700 truncate max-w-full mb-1">${escapeHtml(player.name)}</div>
+              ${role.svg}
+              <div class="font-royal text-base sm:text-lg font-extrabold mt-1" style="color: ${role.accent}">
+                ${role.name}
+              </div>
+              <div class="text-[11px] font-semibold text-stone-500">${role.subtitle}</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderGameOverScreen() {
+      const sorted = [...state.players].sort((a, b) => b.score - a.score);
+      const topScore = sorted[0].score;
+      const winners = sorted.filter(p => p.score === topScore);
+      const winnerNames = winners.map(w => escapeHtml(w.name)).join(' & ');
+
+      return `
+        <div class="royal-panel rounded-3xl p-5 sm:p-7 space-y-6 text-center">
+          <!-- Winner Crown Banner -->
+          <div class="space-y-2">
+            <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-amber-300 to-amber-600 flex items-center justify-center shadow-lg">
+              <svg class="w-10 h-10 text-[#2b0812]" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1v-1h14v1z"/>
+              </svg>
+            </div>
+            <div class="text-xs uppercase tracking-widest text-amber-300 font-bold">
+              ${winners.length > 1 ? 'Royal Tie!' : 'Grand Royal Champion'}
+            </div>
+            <h2 class="font-royal text-2xl sm:text-3xl font-extrabold text-gold-gradient">
+              ${winnerNames}
+            </h2>
+            <p class="text-sm text-amber-100/80">
+              Finished with <strong class="text-amber-300">${topScore.toLocaleString()} points</strong> across ${state.history.length} round${state.history.length === 1 ? '' : 's'}!
+            </p>
+          </div>
+
+          <!-- Final Standings -->
+          <div class="space-y-2 text-left">
+            ${sorted.map((p, idx) => `
+              <div class="flex items-center justify-between p-3 rounded-xl ${idx === 0 ? 'bg-amber-500/20 border border-amber-400/50' : 'bg-white/5 border border-amber-500/15'}">
+                <div class="flex items-center gap-3 min-w-0">
+                  <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-extrabold ${idx === 0 ? 'bg-amber-400 text-[#2b0812]' : 'bg-white/10 text-amber-200'}">
+                    #${idx + 1}
+                  </span>
+                  <span class="font-semibold text-sm text-amber-50 truncate">${escapeHtml(p.name)}</span>
+                </div>
+                <span class="font-royal text-base font-bold text-amber-300 shrink-0">${p.score.toLocaleString()} pts</span>
+              </div>
+            `).join('')}
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+            <button onclick="playAgainSamePlayers()" class="flex-1 py-3.5 rounded-2xl btn-gold text-base">
+              Play Again
+            </button>
+            <button onclick="resetToSetup()" class="py-3.5 px-5 rounded-2xl btn-royal-outline text-sm font-semibold">
+              Change Players
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ==========================================================================
+       9. CONFETTI CELEBRATION ENGINE (Canvas)
+       ========================================================================== */
+    let confettiAnimId = null;
+    let confettiParticles = [];
+
+    function startConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#F6E08C', '#D4AF37', '#F43F5E', '#38BDF8', '#FFFFFF', '#F59E0B'];
+      confettiParticles = Array.from({ length: 110 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height - canvas.height,
+        w: Math.random() * 8 + 5,
+        h: Math.random() * 5 + 3,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vx: (Math.random() - 0.5) * 2.5,
+        vy: Math.random() * 3 + 2,
+        rot: Math.random() * 360,
+        vrot: (Math.random() - 0.5) * 8
+      }));
+
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        confettiParticles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vrot;
+          if (p.y > canvas.height + 20) {
+            p.y = -20;
+            p.x = Math.random() * canvas.width;
+          }
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        confettiAnimId = requestAnimationFrame(draw);
+      }
+
+      stopConfetti();
+      draw();
+    }
+
+    function stopConfetti() {
+      if (confettiAnimId) {
+        cancelAnimationFrame(confettiAnimId);
+        confettiAnimId = null;
+      }
+      const canvas = document.getElementById('confetti-canvas');
+      if (canvas) {
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    window.addEventListener('resize', () => {
+      const canvas = document.getElementById('confetti-canvas');
+      if (canvas && confettiAnimId) {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+    });
+
+    /* ==========================================================================
+       10. INITIALIZE APP
+       ========================================================================== */
+    window.onload = function () {
+      render();
+    };
+  </script>
+</body>
+</html>
